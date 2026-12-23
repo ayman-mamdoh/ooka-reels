@@ -9,26 +9,28 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;overflow:hidden;color:#f5f8ff;font-family:Arial,Tahoma,sans-serif}
 body{background:radial-gradient(1100px 640px at 85% -10%,rgba(225,48,108,.38),transparent 60%),radial-gradient(950px 580px at 5% 112%,rgba(24,119,242,.36),transparent 60%),linear-gradient(145deg,#160a24,#05060f 58%,#071426)}
-#app{height:100%;display:flex;flex-direction:column;padding:54px 70px 40px}
-header{display:flex;align-items:center;gap:28px;margin-bottom:14px}
-.logo{font-size:58px;font-weight:900;text-shadow:0 4px 26px rgba(225,48,108,.45)}
+#app{height:100%;display:flex;flex-direction:column;padding:44px 60px 34px}
+header{display:flex;align-items:center;margin-bottom:12px}
+.logo{font-size:56px;font-weight:900;text-shadow:0 4px 26px rgba(225,48,108,.45)}
 .logo span{background:linear-gradient(90deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5);-webkit-background-clip:text;background-clip:text;color:transparent}
 .clock{margin-right:auto;font-size:32px;font-weight:800;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.28);padding:8px 20px;border-radius:999px}
-.sub{font-size:30px;color:#cbd8ec;line-height:1.65;margin-bottom:42px;max-width:1500px}
-#cards{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:34px;align-content:center}
-.card{border-radius:36px;border:3px solid rgba(255,255,255,.28);color:#fff;cursor:pointer;padding:52px 34px 44px;text-align:center;outline:none;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease;box-shadow:0 26px 64px rgba(0,0,0,.5);min-height:520px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px}
+.sub{font-size:29px;color:#cbd8ec;line-height:1.6;margin-bottom:30px}
+#cards{flex:1;display:flex;flex-direction:row;align-items:stretch;width:100%}
+.card{flex:1 1 0;width:33.333%;margin:0 14px;border-radius:36px;border:3px solid rgba(255,255,255,.28);color:#fff;cursor:pointer;padding:40px 28px 36px;text-align:center;outline:none;font-family:inherit;-webkit-appearance:none;appearance:none;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease;box-shadow:0 26px 64px rgba(0,0,0,.5);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.card:first-child{margin-right:0}
+.card:last-child{margin-left:0}
 .card.fb{background:linear-gradient(160deg,#2b8bff,#1877f2 52%,#0b3d91)}
 .card.ig{background:linear-gradient(160deg,#feda75,#fa7e1e 30%,#d62976 62%,#962fbf 86%,#4f5bd5)}
 .card.x{background:linear-gradient(160deg,#2b2f36,#000 62%,#111827)}
-.card .icon{width:168px;height:168px;border-radius:44px;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.45);display:flex;align-items:center;justify-content:center;font-size:104px;font-weight:900;line-height:1;text-shadow:0 6px 26px rgba(0,0,0,.4)}
-.card .name{font-size:52px;font-weight:900}
-.card .desc{font-size:27px;line-height:1.6;color:rgba(255,255,255,.92)}
-.card .go{margin-top:6px;padding:13px 34px;border-radius:999px;background:rgba(0,0,0,.34);border:2px solid rgba(255,255,255,.55);font-size:27px;font-weight:900}
-.focused{border-color:#ffd43b!important;box-shadow:0 0 0 5px rgba(255,212,59,.4),0 0 44px rgba(255,190,40,.4),0 30px 70px rgba(0,0,0,.6)!important;transform:scale(1.05);z-index:2;position:relative}
-footer{margin-top:40px;font-size:24px;color:#aebfd3;line-height:1.7;text-align:center}
+.card .icon{width:158px;height:158px;margin-bottom:24px;border-radius:44px;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.45);display:flex;align-items:center;justify-content:center;font-size:98px;font-weight:900;line-height:1;text-shadow:0 6px 26px rgba(0,0,0,.4)}
+.card .name{display:block;font-size:50px;font-weight:900;margin-bottom:16px}
+.card .desc{display:block;font-size:27px;line-height:1.6;color:rgba(255,255,255,.92);margin-bottom:22px}
+.card .go{display:block;padding:13px 34px;border-radius:999px;background:rgba(0,0,0,.34);border:2px solid rgba(255,255,255,.55);font-size:27px;font-weight:900}
+.card.focused,.card:focus{border-color:#ffd43b;box-shadow:0 0 0 5px rgba(255,212,59,.45),0 0 46px rgba(255,190,40,.45),0 30px 70px rgba(0,0,0,.6);transform:scale(1.04);z-index:2;position:relative}
+footer{margin-top:30px;font-size:24px;color:#aebfd3;line-height:1.7;text-align:center}
 #msg{position:fixed;right:50%;bottom:110px;transform:translateX(50%);z-index:10;background:rgba(5,14,30,.97);border:2px solid #7dd3fc;border-radius:20px;padding:22px 36px;font-size:28px;font-weight:800;box-shadow:0 24px 70px rgba(0,0,0,.7);max-width:88%;text-align:center;line-height:1.6}
 .hidden{display:none!important}
-@media(max-width:1280px){.card{min-height:420px}.card .name{font-size:42px}.logo{font-size:46px}}
+@media(max-width:1280px){#app{padding:30px 36px 24px}.logo{font-size:44px}.sub{font-size:24px;margin-bottom:20px}.card{padding:28px 18px 24px;margin:0 9px}.card .icon{width:112px;height:112px;font-size:70px;margin-bottom:16px}.card .name{font-size:38px}.card .desc{font-size:22px}.card .go{font-size:22px}footer{font-size:20px;margin-top:20px}}
 </style>
 </head>
 <body>
@@ -36,15 +38,15 @@ footer{margin-top:40px;font-size:24px;color:#aebfd3;line-height:1.7;text-align:c
 <header><div class="logo">Ooka <span>Reels</span></div><div class="clock" id="clock"></div></header>
 <p class="sub">اختر المنصة واضغط OK. ستُفتح الريلز في متصفح التلفزيون — قد تحتاج تسجيل الدخول لحسابك أول مرة داخل المتصفح.</p>
 <div id="cards">
-<button class="card fb" data-url="https://www.facebook.com/reel/" data-name="ريلز فيسبوك">
+<button type="button" tabindex="0" class="card fb" data-url="https://www.facebook.com/reel/" data-name="ريلز فيسبوك">
 <span class="icon">f</span><span class="name">ريلز فيسبوك</span>
 <span class="desc">Facebook Reels<br>فيديوهات قصيرة من فيسبوك</span><span class="go">▶ تشغيل</span>
 </button>
-<button class="card ig" data-url="https://www.instagram.com/reels/" data-name="ريلز إنستجرام">
+<button type="button" tabindex="0" class="card ig" data-url="https://www.instagram.com/reels/" data-name="ريلز إنستجرام">
 <span class="icon">◎</span><span class="name">ريلز إنستجرام</span>
 <span class="desc">Instagram Reels<br>فيديوهات قصيرة من إنستجرام</span><span class="go">▶ تشغيل</span>
 </button>
-<button class="card x" data-url="https://x.com/" data-name="منصة X">
+<button type="button" tabindex="0" class="card x" data-url="https://x.com/" data-name="منصة X">
 <span class="icon">𝕏</span><span class="name">منصة X</span>
 <span class="desc">X — تويتر سابقًا<br>المنشورات والفيديوهات</span><span class="go">▶ تشغيل</span>
 </button>
@@ -74,42 +76,135 @@ function openExternal(url,name){
  }catch(e){}
  fallback();
 }
-var cards=document.querySelectorAll('.card');
-for(var i=0;i<cards.length;i++){
- cards[i].onclick=function(){openExternal(this.getAttribute('data-url'),this.getAttribute('data-name'))};
+/* ---- Spatial focus (authoritative index, RTL aware) ---- */
+var cards=[].slice.call(document.querySelectorAll('.card'));
+var focusIdx=0;
+var userMoved=false;
+function paintFocus(){
+ for(var i=0;i<cards.length;i++){
+  if(i===focusIdx)cards[i].classList.add('focused');
+  else cards[i].classList.remove('focused');
+ }
 }
-function setFocus(el){
- if(!el)return;
- var old=document.querySelectorAll('.focused');
- for(var i=0;i<old.length;i++)old[i].classList.remove('focused');
- el.classList.add('focused');
- try{el.focus({preventScroll:true})}catch(e){el.focus()}
+function setFocus(idx,focusDom){
+ if(!cards.length)return;
+ if(idx<0)idx=0;
+ if(idx>cards.length-1)idx=cards.length-1;
+ focusIdx=idx;
+ paintFocus();
+ if(focusDom!==false){
+  try{cards[focusIdx].focus()}catch(e){}
+ }
 }
-document.addEventListener('focusin',function(e){if(e.target&&e.target.classList)setFocus(e.target)});
-function move(dir){
- var list=[].slice.call(document.querySelectorAll('.card'));
- var cur=document.querySelector('.focused')||list[0];
- var idx=list.indexOf(cur);
- /* RTL: visual left = next card in DOM order reversed; keep simple spatial by rect */
- var cr=cur.getBoundingClientRect(),cx=cr.left+cr.width/2,best=null,bestScore=1e18;
- list.forEach(function(el){
-  if(el===cur)return;
-  var r=el.getBoundingClientRect(),x=r.left+r.width/2,dx=x-cx;
-  if(dir==='left'&&dx>=-8)return;
-  if(dir==='right'&&dx<=8)return;
-  var score=Math.abs(dx);
-  if(score<bestScore){bestScore=score;best=el}
- });
- if(best)setFocus(best);
-}
-document.addEventListener('keydown',function(e){
- var code=e.keyCode||e.which;
- if(code===10009||code===461){e.preventDefault();try{tizen.application.getCurrentApplication().exit()}catch(x){}}
- else if(code===37){e.preventDefault();move('left')}
- else if(code===39){e.preventDefault();move('right')}
- else if(code===13){e.preventDefault();var cur=document.querySelector('.focused');if(cur)cur.click()}
+/* Sync if the browser/TV moves DOM focus itself; never call focus() here (loop). */
+document.addEventListener('focusin',function(e){
+ var i=cards.indexOf(e.target);
+ if(i>=0&&i!==focusIdx){focusIdx=i;paintFocus()}
 });
-window.onload=function(){setFocus(document.querySelector('.card'))};
+for(var ci=0;ci<cards.length;ci++){
+ (function(idx){
+  cards[idx].onclick=function(){userMoved=true;setFocus(idx);openExternal(cards[idx].getAttribute('data-url'),cards[idx].getAttribute('data-name'))};
+  cards[idx].onmouseover=function(){userMoved=true;setFocus(idx)};
+ })(ci);
+}
+function move(dir){
+ if(!cards.length)return;
+ var cur=cards[focusIdx];
+ var cr=null;
+ try{cr=cur.getBoundingClientRect()}catch(e){}
+ var best=-1,bestScore=1e18;
+ if(cr&&cr.width>0&&cr.height>0){
+  var cx=cr.left+cr.width/2,cy=cr.top+cr.height/2;
+  for(var i=0;i<cards.length;i++){
+   if(i===focusIdx)continue;
+   var r;
+   try{r=cards[i].getBoundingClientRect()}catch(e){continue}
+   if(!r||r.width<=0||r.height<=0)continue;
+   var dx=(r.left+r.width/2)-cx,dy=(r.top+r.height/2)-cy,score=null;
+   if(dir==='left'&&dx<-8)score=Math.abs(dx)+Math.abs(dy)*2;
+   else if(dir==='right'&&dx>8)score=Math.abs(dx)+Math.abs(dy)*2;
+   else if(dir==='up'&&dy<-8)score=Math.abs(dy)+Math.abs(dx)*2;
+   else if(dir==='down'&&dy>8)score=Math.abs(dy)+Math.abs(dx)*2;
+   if(score!==null&&score<bestScore){bestScore=score;best=i}
+  }
+ }
+ if(best<0){
+  /* Fallback (degenerate rects): RTL row is FB(right) -> IG -> X(left),
+     so visual Left/Down = next in DOM, Right/Up = previous. */
+  if(dir==='left'||dir==='down')best=focusIdx+1;
+  else best=focusIdx-1;
+ }
+ userMoved=true;
+ setFocus(best);
+}
+function goBack(){
+ try{
+  if(window.history&&history.length>1){history.back();return}
+ }catch(e){}
+ try{tizen.application.getCurrentApplication().exit()}catch(x){}
+}
+function handleKey(code){
+ if(code===37)move('left');
+ else if(code===39)move('right');
+ else if(code===38)move('up');
+ else if(code===40)move('down');
+ else if(code===13||code===29443){if(cards[focusIdx])cards[focusIdx].click()}
+ else if(code===10009||code===461||code===8||code===27)goBack();
+ else return false;
+ return true;
+}
+function keyCodeOf(e){
+ var code=e.keyCode||e.which||0;
+ if(!code&&e.key){
+  if(e.key==='ArrowLeft')code=37;
+  else if(e.key==='ArrowRight')code=39;
+  else if(e.key==='ArrowUp')code=38;
+  else if(e.key==='ArrowDown')code=40;
+  else if(e.key==='Enter')code=13;
+  else if(e.key==='BrowserBack'||e.key==='GoBack'||e.key==='Escape')code=10009;
+ }
+ return code;
+}
+/* keydown+keyup guard: a pair counts once; a lone keyup still works
+   (some TV/TizenBrew paths swallow keydown). Long-press repeats ignored. */
+var downCode=0,downAt=0;
+function onKey(e,isUp){
+ if(e.__ookaHandled)return;
+ var code=keyCodeOf(e);
+ var known=(code===37||code===38||code===39||code===40||code===13||code===29443||code===10009||code===461||code===8||code===27);
+ if(!known)return;
+ e.__ookaHandled=true;
+ if(e.preventDefault)e.preventDefault();
+ if(e.stopPropagation)e.stopPropagation();
+ var now=(new Date()).getTime();
+ if(!isUp){
+  if(e.repeat)return;
+  downCode=code;downAt=now;
+  handleKey(code);
+ }else{
+  if(code===downCode&&now-downAt<1500){downCode=0;return}
+  downCode=0;
+  handleKey(code);
+ }
+}
+document.addEventListener('keydown',function(e){onKey(e,false)},true);
+document.addEventListener('keyup',function(e){onKey(e,true)},true);
+window.addEventListener('keydown',function(e){onKey(e,false)},true);
+window.addEventListener('keyup',function(e){onKey(e,true)},true);
+try{
+ if(window.tizen&&tizen.tvinputdevice&&tizen.tvinputdevice.registerKey){
+  var regKeys=['ColorF0Red','ColorF1Green','ColorF2Yellow','ColorF3Blue','MediaPlayPause'];
+  for(var ki=0;ki<regKeys.length;ki++){try{tizen.tvinputdevice.registerKey(regKeys[ki])}catch(e){}}
+ }
+}catch(e){}
+/* Focus first card (Facebook, rightmost in RTL) on load; retry briefly
+   in case TizenBrew steals focus, but never after the user moves. */
+function focusFirst(){if(!userMoved)setFocus(0)}
+setFocus(0);
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',focusFirst);
+window.addEventListener('load',focusFirst);
+setTimeout(focusFirst,150);
+setTimeout(focusFirst,600);
 </script>
 </body>
 </html>
