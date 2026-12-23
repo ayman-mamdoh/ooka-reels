@@ -165,32 +165,31 @@ function keyCodeOf(e){
  }
  return code;
 }
-/* keydown+keyup guard: a pair counts once; a lone keyup still works
-   (some TV/TizenBrew paths swallow keydown). Long-press repeats ignored. */
-var downCode=0,downAt=0;
-function onKey(e,isUp){
- if(e.__ookaHandled)return;
+/* Double-press fix (v1.0.2): every press acted twice -- handlers were on
+   BOTH document and window AND keyup was processed, and the handled-flag
+   expando on the event does not reliably stick on native Event objects
+   in Tizen 4's Chromium. Now: ONE keydown listener (document, capture)
+   for arrows/OK/Back; keyup ignored except clearing pressed state;
+   e.repeat ignored; 400ms same-key timestamp guard swallows duplicates. */
+var lastKeyCode=0,lastKeyAt=0,pressedCode=0;
+function onKeyDown(e){
+ if(e.repeat)return;
  var code=keyCodeOf(e);
  var known=(code===37||code===38||code===39||code===40||code===13||code===29443||code===10009||code===461||code===8||code===27);
  if(!known)return;
- e.__ookaHandled=true;
+ var now=(new Date()).getTime();
+ if(code===lastKeyCode&&now-lastKeyAt<400)return; /* duplicate */
+ lastKeyCode=code;lastKeyAt=now;pressedCode=code;
  if(e.preventDefault)e.preventDefault();
  if(e.stopPropagation)e.stopPropagation();
- var now=(new Date()).getTime();
- if(!isUp){
-  if(e.repeat)return;
-  downCode=code;downAt=now;
-  handleKey(code);
- }else{
-  if(code===downCode&&now-downAt<1500){downCode=0;return}
-  downCode=0;
-  handleKey(code);
- }
+ handleKey(code);
 }
-document.addEventListener('keydown',function(e){onKey(e,false)},true);
-document.addEventListener('keyup',function(e){onKey(e,true)},true);
-window.addEventListener('keydown',function(e){onKey(e,false)},true);
-window.addEventListener('keyup',function(e){onKey(e,true)},true);
+function onKeyUp(e){
+ var code=keyCodeOf(e);
+ if(code===pressedCode)pressedCode=0;
+}
+document.addEventListener('keydown',onKeyDown,true);
+document.addEventListener('keyup',onKeyUp,true);
 try{
  if(window.tizen&&tizen.tvinputdevice&&tizen.tvinputdevice.registerKey){
   var regKeys=['ColorF0Red','ColorF1Green','ColorF2Yellow','ColorF3Blue','MediaPlayPause'];
