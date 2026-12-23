@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920,height=1080,user-scalable=no">
+<title>Ooka Reels</title>
+<script src="$WEBAPIS/webapis/webapis.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;color:#f5f8ff;font-family:Arial,Tahoma,sans-serif}
+body{background:radial-gradient(1100px 640px at 85% -10%,rgba(225,48,108,.38),transparent 60%),radial-gradient(950px 580px at 5% 112%,rgba(24,119,242,.36),transparent 60%),linear-gradient(145deg,#160a24,#05060f 58%,#071426)}
+#app{height:100%;display:flex;flex-direction:column;padding:54px 70px 40px}
+header{display:flex;align-items:center;gap:28px;margin-bottom:14px}
+.logo{font-size:58px;font-weight:900;text-shadow:0 4px 26px rgba(225,48,108,.45)}
+.logo span{background:linear-gradient(90deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5);-webkit-background-clip:text;background-clip:text;color:transparent}
+.clock{margin-right:auto;font-size:32px;font-weight:800;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.28);padding:8px 20px;border-radius:999px}
+.sub{font-size:30px;color:#cbd8ec;line-height:1.65;margin-bottom:42px;max-width:1500px}
+#cards{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:34px;align-content:center}
+.card{border-radius:36px;border:3px solid rgba(255,255,255,.28);color:#fff;cursor:pointer;padding:52px 34px 44px;text-align:center;outline:none;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease;box-shadow:0 26px 64px rgba(0,0,0,.5);min-height:520px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px}
+.card.fb{background:linear-gradient(160deg,#2b8bff,#1877f2 52%,#0b3d91)}
+.card.ig{background:linear-gradient(160deg,#feda75,#fa7e1e 30%,#d62976 62%,#962fbf 86%,#4f5bd5)}
+.card.x{background:linear-gradient(160deg,#2b2f36,#000 62%,#111827)}
+.card .icon{width:168px;height:168px;border-radius:44px;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.45);display:flex;align-items:center;justify-content:center;font-size:104px;font-weight:900;line-height:1;text-shadow:0 6px 26px rgba(0,0,0,.4)}
+.card .name{font-size:52px;font-weight:900}
+.card .desc{font-size:27px;line-height:1.6;color:rgba(255,255,255,.92)}
+.card .go{margin-top:6px;padding:13px 34px;border-radius:999px;background:rgba(0,0,0,.34);border:2px solid rgba(255,255,255,.55);font-size:27px;font-weight:900}
+.focused{border-color:#ffd43b!important;box-shadow:0 0 0 5px rgba(255,212,59,.4),0 0 44px rgba(255,190,40,.4),0 30px 70px rgba(0,0,0,.6)!important;transform:scale(1.05);z-index:2;position:relative}
+footer{margin-top:40px;font-size:24px;color:#aebfd3;line-height:1.7;text-align:center}
+#msg{position:fixed;right:50%;bottom:110px;transform:translateX(50%);z-index:10;background:rgba(5,14,30,.97);border:2px solid #7dd3fc;border-radius:20px;padding:22px 36px;font-size:28px;font-weight:800;box-shadow:0 24px 70px rgba(0,0,0,.7);max-width:88%;text-align:center;line-height:1.6}
+.hidden{display:none!important}
+@media(max-width:1280px){.card{min-height:420px}.card .name{font-size:42px}.logo{font-size:46px}}
+</style>
+</head>
+<body>
+<div id="app">
+<header><div class="logo">Ooka <span>Reels</span></div><div class="clock" id="clock"></div></header>
+<p class="sub">اختر المنصة واضغط OK. ستُفتح الريلز في متصفح التلفزيون — قد تحتاج تسجيل الدخول لحسابك أول مرة داخل المتصفح.</p>
+<div id="cards">
+<button class="card fb" data-url="https://www.facebook.com/reel/" data-name="ريلز فيسبوك">
+<span class="icon">f</span><span class="name">ريلز فيسبوك</span>
+<span class="desc">Facebook Reels<br>فيديوهات قصيرة من فيسبوك</span><span class="go">▶ تشغيل</span>
+</button>
+<button class="card ig" data-url="https://www.instagram.com/reels/" data-name="ريلز إنستجرام">
+<span class="icon">◎</span><span class="name">ريلز إنستجرام</span>
+<span class="desc">Instagram Reels<br>فيديوهات قصيرة من إنستجرام</span><span class="go">▶ تشغيل</span>
+</button>
+<button class="card x" data-url="https://x.com/" data-name="منصة X">
+<span class="icon">𝕏</span><span class="name">منصة X</span>
+<span class="desc">X — تويتر سابقًا<br>المنشورات والفيديوهات</span><span class="go">▶ تشغيل</span>
+</button>
+</div>
+<footer>الأسهم للتنقل • OK للفتح • رجوع للخروج من التطبيق<br>ملحوظة: التشغيل داخل متصفح التلفزيون، وتجربة الريلز تعتمد على دعم المتصفح وتسجيل دخولك.</footer>
+</div>
+<div id="msg" class="hidden"></div>
+<script>
+'use strict';
+var $=function(id){return document.getElementById(id)};
+function clock(){var d=new Date();$('clock').textContent=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+setInterval(clock,10000);clock();
+var msgTimer=null;
+function showMsg(t){var m=$('msg');m.textContent=t;m.classList.remove('hidden');clearTimeout(msgTimer);msgTimer=setTimeout(function(){m.classList.add('hidden')},7000)}
+function openExternal(url,name){
+ showMsg('جارٍ فتح '+name+'… قد يطلب متصفح التلفزيون تسجيل الدخول أول مرة.');
+ var fallback=function(){
+  try{var w=window.open(url,'_blank');if(w)return}catch(e){}
+  window.location.href=url;
+ };
+ try{
+  if(window.tizen&&tizen.application&&tizen.ApplicationControl){
+   var ctrl=new tizen.ApplicationControl('http://tizen.org/appcontrol/operation/view',url);
+   tizen.application.launchAppControl(ctrl,null,function(){},function(){fallback()});
+   return;
+  }
+ }catch(e){}
+ fallback();
+}
+var cards=document.querySelectorAll('.card');
+for(var i=0;i<cards.length;i++){
+ cards[i].onclick=function(){openExternal(this.getAttribute('data-url'),this.getAttribute('data-name'))};
+}
+function setFocus(el){
+ if(!el)return;
+ var old=document.querySelectorAll('.focused');
+ for(var i=0;i<old.length;i++)old[i].classList.remove('focused');
+ el.classList.add('focused');
+ try{el.focus({preventScroll:true})}catch(e){el.focus()}
+}
+document.addEventListener('focusin',function(e){if(e.target&&e.target.classList)setFocus(e.target)});
+function move(dir){
+ var list=[].slice.call(document.querySelectorAll('.card'));
+ var cur=document.querySelector('.focused')||list[0];
+ var idx=list.indexOf(cur);
+ /* RTL: visual left = next card in DOM order reversed; keep simple spatial by rect */
+ var cr=cur.getBoundingClientRect(),cx=cr.left+cr.width/2,best=null,bestScore=1e18;
+ list.forEach(function(el){
+  if(el===cur)return;
+  var r=el.getBoundingClientRect(),x=r.left+r.width/2,dx=x-cx;
+  if(dir==='left'&&dx>=-8)return;
+  if(dir==='right'&&dx<=8)return;
+  var score=Math.abs(dx);
+  if(score<bestScore){bestScore=score;best=el}
+ });
+ if(best)setFocus(best);
+}
+document.addEventListener('keydown',function(e){
+ var code=e.keyCode||e.which;
+ if(code===10009||code===461){e.preventDefault();try{tizen.application.getCurrentApplication().exit()}catch(x){}}
+ else if(code===37){e.preventDefault();move('left')}
+ else if(code===39){e.preventDefault();move('right')}
+ else if(code===13){e.preventDefault();var cur=document.querySelector('.focused');if(cur)cur.click()}
+});
+window.onload=function(){setFocus(document.querySelector('.card'))};
+</script>
+</body>
+</html>
