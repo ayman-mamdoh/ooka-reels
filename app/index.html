@@ -127,9 +127,10 @@ function setFocus(idx,focusDom){
  }
 }
 /* Sync if the browser/TV moves DOM focus itself; never call focus() here (loop). */
+var lastKeyAt=0;
 document.addEventListener('focusin',function(e){
  var i=cards.indexOf(e.target);
- if(i>=0&&i!==focusIdx){focusIdx=i;paintFocus()}
+ if(i>=0&&i!==focusIdx&&(new Date()).getTime()-lastKeyAt>600){focusIdx=i;paintFocus()}
 });
 for(var ci=0;ci<cards.length;ci++){
  (function(idx){
@@ -200,7 +201,7 @@ function keyCodeOf(e){
    expando on the event does not reliably stick on native Event objects
    in Tizen 4's Chromium. Now: ONE keydown listener (document, capture)
    for arrows/OK/Back; keyup ignored except clearing pressed state;
-   e.repeat ignored; 400ms same-key timestamp guard swallows duplicates. */
+   e.repeat ignored; 600ms same-key timestamp guard swallows duplicates. */
 var lastKeyCode=0,lastKeyAt=0,pressedCode=0;
 function onKeyDown(e){
  if(e.repeat)return;
@@ -208,14 +209,20 @@ function onKeyDown(e){
  var known=(code===37||code===38||code===39||code===40||code===13||code===29443||code===10009||code===461||code===8||code===27);
  if(!known)return;
  var now=(new Date()).getTime();
- if(code===lastKeyCode&&now-lastKeyAt<400)return; /* duplicate */
+ if(code===lastKeyCode&&now-lastKeyAt<600)return; /* duplicate */
  lastKeyCode=code;lastKeyAt=now;pressedCode=code;
  if(e.preventDefault)e.preventDefault();
  if(e.stopPropagation)e.stopPropagation();
+ if(e.stopImmediatePropagation)e.stopImmediatePropagation();
  handleKey(code);
 }
 function onKeyUp(e){
  var code=keyCodeOf(e);
+ if(code===37||code===38||code===39||code===40||code===13||code===29443){
+  if(e.preventDefault)e.preventDefault();
+  if(e.stopPropagation)e.stopPropagation();
+  if(e.stopImmediatePropagation)e.stopImmediatePropagation();
+ }
  if(code===pressedCode)pressedCode=0;
 }
 document.addEventListener('keydown',onKeyDown,true);
