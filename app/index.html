@@ -174,7 +174,7 @@ function handleKey(code){
  else if(code===38)move('up');
  else if(code===40)move('down');
  else if(code===13||code===29443){if(cards[focusIdx])openExternal(cards[focusIdx].getAttribute('data-url'),cards[focusIdx].getAttribute('data-name'))}
- else if(code===10009||code===461||code===8||code===27)goBack();
+ else if(code===10009||code===461||code===8||code===27||code===166){var m=$('msg');if(m&&!m.classList.contains('hidden')){m.classList.add('hidden');clearTimeout(msgTimer)}else goBack()}
  else return false;
  return true;
 }
@@ -200,7 +200,7 @@ var lastKeyCode=0,lastKeyAt=0,pressedCode=0;
 function onKeyDown(e){
  if(e.repeat)return;
  var code=keyCodeOf(e);
- var known=(code===37||code===38||code===39||code===40||code===13||code===29443||code===10009||code===461||code===8||code===27);
+ var known=(code===37||code===38||code===39||code===40||code===13||code===29443||code===10009||code===461||code===8||code===27||code===166);
  if(!known)return;
  var now=(new Date()).getTime();
  if(code===lastKeyCode&&now-lastKeyAt<350)return; /* duplicate */
@@ -212,7 +212,7 @@ function onKeyDown(e){
 }
 function onKeyUp(e){
  var code=keyCodeOf(e);
- if(code===37||code===38||code===39||code===40||code===13||code===29443){
+ if(code===37||code===38||code===39||code===40||code===13||code===29443||code===10009||code===461||code===8||code===27||code===166){
   if(e.preventDefault)e.preventDefault();
   if(e.stopPropagation)e.stopPropagation();
   if(e.stopImmediatePropagation)e.stopImmediatePropagation();
