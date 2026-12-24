@@ -33,6 +33,7 @@ header{display:flex;align-items:center;margin-bottom:12px}
 footer{margin-top:22px;font-size:24px;color:#aebfd3;line-height:1.7;text-align:center}
 #msg{position:fixed;right:50%;bottom:110px;transform:translateX(50%);z-index:10;background:rgba(5,14,30,.97);border:2px solid #7dd3fc;border-radius:20px;padding:22px 36px;font-size:28px;font-weight:800;box-shadow:0 24px 70px rgba(0,0,0,.7);max-width:88%;text-align:center;line-height:1.6}
 .hidden{display:none!important}
+#keylog{position:fixed;left:12px;bottom:12px;z-index:20;background:rgba(0,0,0,.82);color:#7CFC00;font:700 20px monospace;direction:ltr;text-align:left;padding:10px 14px;border-radius:12px;border:1px solid #7CFC00;white-space:pre;line-height:1.35}
 @media(max-width:1280px){#app{padding:30px 36px 24px}.logo{font-size:44px}.sub{font-size:24px;margin-bottom:20px}.card{padding:28px 18px 24px;margin:0 9px}.card .icon{width:76px;height:76px;font-size:46px;margin-bottom:10px}.qrbox canvas{width:140px;height:140px}.qrhint{font-size:19px;margin-bottom:10px}.card .name{font-size:38px}.card .desc{font-size:22px}.card .go{font-size:22px}footer{font-size:20px;margin-top:20px}}
 </style>
 </head>
@@ -57,6 +58,7 @@ footer{margin-top:22px;font-size:24px;color:#aebfd3;line-height:1.7;text-align:c
 <footer>الأسهم للتنقل • OK للفتح • رجوع للخروج من التطبيق<br>ملحوظة: QR يفتح تسجيل الدخول على موبايلك فقط؛ متصفح التلفزيون يحتاج تسجيل دخول مرة واحدة بنفسه.</footer>
 </div>
 <div id="msg" class="hidden"></div>
+<div id="keylog">v1.1.5 keys: -</div>
 <script>
 'use strict';
 var $=function(id){return document.getElementById(id)};
@@ -163,10 +165,11 @@ function move(dir){
  setFocus(best);
 }
 function goBack(){
- try{
-  if(window.history&&history.length>1){history.back();return}
- }catch(e){}
- try{tizen.application.getCurrentApplication().exit()}catch(x){}
+ logKey('BACK','exit');
+ var exited=false;
+ try{if(window.tizen&&tizen.application){tizen.application.getCurrentApplication().exit();exited=true}}catch(e){}
+ if(!exited){try{history.back()}catch(e){}}
+ setTimeout(function(){try{history.back()}catch(e){}},300);
 }
 function handleKey(code){
  if(code===37)move('left');
@@ -196,15 +199,24 @@ function keyCodeOf(e){
    in Tizen 4's Chromium. Now: ONE keydown listener (document, capture)
    for arrows/OK/Back; keyup ignored except clearing pressed state;
    e.repeat ignored; 900ms same-key timestamp guard (TV remote sends double everywhere, even keyboard letters) swallows duplicates. */
-var lastKeyCode=0,lastKeyAt=0,pressedCode=0;
+var lastKeyCode=0,lastKeyAt=0,pressedCode=0,pressedAt=0,keyLog=[];
+function logKey(type,code){
+ var t=(new Date()).getTime()%100000;
+ keyLog.push(type+' '+code+' @'+t);
+ if(keyLog.length>6)keyLog.shift();
+ var el=$('keylog');if(el)el.textContent='v1.1.5 keys:\n'+keyLog.join('\n');
+}
 function onKeyDown(e){
- if(e.repeat)return;
  var code=keyCodeOf(e);
+ logKey('down'+(e.repeat?'(rep)':''),code);
+ if(e.repeat)return;
  var known=(code===37||code===38||code===39||code===40||code===13||code===29443||code===10009||code===461||code===8||code===27||code===166);
  if(!known)return;
  var now=(new Date()).getTime();
- if(code===lastKeyCode&&now-lastKeyAt<900)return; /* duplicate */
- lastKeyCode=code;lastKeyAt=now;pressedCode=code;
+ /* Require keyup before next same key: if still pressed (<2s) swallow. */
+ if(code===pressedCode&&now-pressedAt<2000){logKey('SWALLOW',code);return}
+ if(code===lastKeyCode&&now-lastKeyAt<350){logKey('SWALLOW350',code);return}
+ lastKeyCode=code;lastKeyAt=now;pressedCode=code;pressedAt=now;
  if(e.preventDefault)e.preventDefault();
  if(e.stopPropagation)e.stopPropagation();
  if(e.stopImmediatePropagation)e.stopImmediatePropagation();
@@ -212,6 +224,7 @@ function onKeyDown(e){
 }
 function onKeyUp(e){
  var code=keyCodeOf(e);
+ logKey('up',code);
  if(code===37||code===38||code===39||code===40||code===13||code===29443||code===10009||code===461||code===8||code===27||code===166){
   if(e.preventDefault)e.preventDefault();
   if(e.stopPropagation)e.stopPropagation();
@@ -221,9 +234,10 @@ function onKeyUp(e){
 }
 document.addEventListener('keydown',onKeyDown,true);
 document.addEventListener('keyup',onKeyUp,true);
+window.addEventListener('keydown',function(e){logKey('win-down',keyCodeOf(e))},true);
 try{
  if(window.tizen&&tizen.tvinputdevice&&tizen.tvinputdevice.registerKey){
-  var regKeys=['ColorF0Red','ColorF1Green','ColorF2Yellow','ColorF3Blue','MediaPlayPause'];
+  var regKeys=['ColorF0Red','ColorF1Green','ColorF2Yellow','ColorF3Blue','MediaPlayPause','ChannelUp','ChannelDown'];
   for(var ki=0;ki<regKeys.length;ki++){try{tizen.tvinputdevice.registerKey(regKeys[ki])}catch(e){}}
  }
 }catch(e){}
