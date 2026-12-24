@@ -26,7 +26,7 @@ header{display:flex;align-items:center;margin-bottom:12px}
 .card .name{display:block;font-size:46px;font-weight:900;margin-bottom:8px}
 .card .desc{display:block;font-size:25px;line-height:1.5;color:rgba(255,255,255,.92);margin-bottom:14px}
 .card .go{display:block;padding:13px 34px;border-radius:999px;background:rgba(0,0,0,.34);border:2px solid rgba(255,255,255,.55);font-size:27px;font-weight:900}
-.card.focused,.card:focus{border-color:#ffd43b;box-shadow:0 0 0 5px rgba(255,212,59,.45),0 0 46px rgba(255,190,40,.45),0 30px 70px rgba(0,0,0,.6);transform:scale(1.04);z-index:2;position:relative}
+.card.focused{border-color:#ffd43b;box-shadow:0 0 0 5px rgba(255,212,59,.45),0 0 46px rgba(255,190,40,.45),0 30px 70px rgba(0,0,0,.6);transform:scale(1.04);z-index:2;position:relative}
 .qrbox{display:block;background:#fff;border-radius:18px;padding:14px;margin-bottom:10px;line-height:0}
 .qrbox canvas{display:block;width:196px;height:196px}
 .qrhint{display:block;font-size:23px;font-weight:800;line-height:1.5;margin-bottom:16px;color:#fff}
@@ -41,18 +41,18 @@ footer{margin-top:22px;font-size:24px;color:#aebfd3;line-height:1.7;text-align:c
 <header><div class="logo">Ooka <span>Reels</span></div><div class="clock" id="clock"></div></header>
 <p class="sub">اختر المنصة واضغط OK لفتحها في متصفح التلفزيون. امسح QR بالموبايل لفتح صفحة تسجيل الدخول على هاتفك — لكن التلفزيون نفسه لازم يسجّل الدخول مرة واحدة داخل متصفحه.</p>
 <div id="cards">
-<button type="button" tabindex="0" class="card fb" data-url="https://www.facebook.com/reel/" data-name="ريلز فيسبوك">
+<div class="card fb" data-url="https://www.facebook.com/reel/" data-name="ريلز فيسبوك">
 <span class="icon">f</span><span class="name">ريلز فيسبوك</span>
 <span class="desc">Facebook Reels<br>فيديوهات قصيرة من فيسبوك</span><span class="qrbox"><canvas class="qr" data-qr="fb" width="232" height="232"></canvas></span><span class="qrhint">امسح بالموبايل لتسجيل الدخول</span>▶ تشغيل</span>
-</button>
-<button type="button" tabindex="0" class="card ig" data-url="https://www.instagram.com/reels/" data-name="ريلز إنستجرام">
+</div>
+<div class="card ig" data-url="https://www.instagram.com/reels/" data-name="ريلز إنستجرام">
 <span class="icon">◎</span><span class="name">ريلز إنستجرام</span>
 <span class="desc">Instagram Reels<br>فيديوهات قصيرة من إنستجرام</span><span class="qrbox"><canvas class="qr" data-qr="ig" width="232" height="232"></canvas></span><span class="qrhint">امسح بالموبايل لتسجيل الدخول</span>▶ تشغيل</span>
-</button>
-<button type="button" tabindex="0" class="card x" data-url="https://x.com/" data-name="منصة X">
+</div>
+<div class="card x" data-url="https://x.com/" data-name="منصة X">
 <span class="icon">𝕏</span><span class="name">منصة X</span>
 <span class="desc">X — تويتر سابقًا<br>المنشورات والفيديوهات</span><span class="qrbox"><canvas class="qr" data-qr="x" width="232" height="232"></canvas></span><span class="qrhint">امسح بالموبايل لتسجيل الدخول</span>▶ تشغيل</span>
-</button>
+</div>
 </div>
 <footer>الأسهم للتنقل • OK للفتح • رجوع للخروج من التطبيق<br>ملحوظة: QR يفتح تسجيل الدخول على موبايلك فقط؛ متصفح التلفزيون يحتاج تسجيل دخول مرة واحدة بنفسه.</footer>
 </div>
@@ -106,7 +106,7 @@ function drawQR(cv,rows){
  }
 })();
 
-/* ---- Spatial focus (authoritative index, RTL aware) ---- */
+/* ---- Selection only (JS index, RTL aware) -- no DOM focus ---- */
 var cards=[].slice.call(document.querySelectorAll('.card'));
 var focusIdx=0;
 var userMoved=false;
@@ -116,22 +116,16 @@ function paintFocus(){
   else cards[i].classList.remove('focused');
  }
 }
-function setFocus(idx,focusDom){
+function setFocus(idx){
  if(!cards.length)return;
  if(idx<0)idx=0;
  if(idx>cards.length-1)idx=cards.length-1;
  focusIdx=idx;
  paintFocus();
- if(focusDom!==false){
-  try{cards[focusIdx].focus()}catch(e){}
- }
+ /* v1.1.2 radical: cards are NOT focusable; never focus DOM.
+    Native spatial navigation has nothing to move. */
+ try{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur()}catch(e){}
 }
-/* Sync if the browser/TV moves DOM focus itself; never call focus() here (loop). */
-var lastKeyAt=0;
-document.addEventListener('focusin',function(e){
- var i=cards.indexOf(e.target);
- if(i>=0&&i!==focusIdx&&(new Date()).getTime()-lastKeyAt>600){focusIdx=i;paintFocus()}
-});
 for(var ci=0;ci<cards.length;ci++){
  (function(idx){
   cards[idx].onclick=function(){userMoved=true;setFocus(idx);openExternal(cards[idx].getAttribute('data-url'),cards[idx].getAttribute('data-name'))};
@@ -179,7 +173,7 @@ function handleKey(code){
  else if(code===39)move('right');
  else if(code===38)move('up');
  else if(code===40)move('down');
- else if(code===13||code===29443){if(cards[focusIdx])cards[focusIdx].click()}
+ else if(code===13||code===29443){if(cards[focusIdx])openExternal(cards[focusIdx].getAttribute('data-url'),cards[focusIdx].getAttribute('data-name'))}
  else if(code===10009||code===461||code===8||code===27)goBack();
  else return false;
  return true;
@@ -201,7 +195,7 @@ function keyCodeOf(e){
    expando on the event does not reliably stick on native Event objects
    in Tizen 4's Chromium. Now: ONE keydown listener (document, capture)
    for arrows/OK/Back; keyup ignored except clearing pressed state;
-   e.repeat ignored; 600ms same-key timestamp guard swallows duplicates. */
+   e.repeat ignored; 350ms same-key timestamp guard swallows duplicates. */
 var lastKeyCode=0,lastKeyAt=0,pressedCode=0;
 function onKeyDown(e){
  if(e.repeat)return;
@@ -209,7 +203,7 @@ function onKeyDown(e){
  var known=(code===37||code===38||code===39||code===40||code===13||code===29443||code===10009||code===461||code===8||code===27);
  if(!known)return;
  var now=(new Date()).getTime();
- if(code===lastKeyCode&&now-lastKeyAt<600)return; /* duplicate */
+ if(code===lastKeyCode&&now-lastKeyAt<350)return; /* duplicate */
  lastKeyCode=code;lastKeyAt=now;pressedCode=code;
  if(e.preventDefault)e.preventDefault();
  if(e.stopPropagation)e.stopPropagation();
@@ -233,7 +227,7 @@ try{
   for(var ki=0;ki<regKeys.length;ki++){try{tizen.tvinputdevice.registerKey(regKeys[ki])}catch(e){}}
  }
 }catch(e){}
-/* Focus first card (Facebook, rightmost in RTL) on load; retry briefly
+/* Select first card (Facebook, rightmost in RTL) on load; retry briefly
    in case TizenBrew steals focus, but never after the user moves. */
 function focusFirst(){if(!userMoved)setFocus(0)}
 setFocus(0);
