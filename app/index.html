@@ -195,7 +195,7 @@ function keyCodeOf(e){
    expando on the event does not reliably stick on native Event objects
    in Tizen 4's Chromium. Now: ONE keydown listener (document, capture)
    for arrows/OK/Back; keyup ignored except clearing pressed state;
-   e.repeat ignored; 350ms same-key timestamp guard swallows duplicates. */
+   e.repeat ignored; 900ms same-key timestamp guard (TV remote sends double everywhere, even keyboard letters) swallows duplicates. */
 var lastKeyCode=0,lastKeyAt=0,pressedCode=0;
 function onKeyDown(e){
  if(e.repeat)return;
@@ -203,7 +203,7 @@ function onKeyDown(e){
  var known=(code===37||code===38||code===39||code===40||code===13||code===29443||code===10009||code===461||code===8||code===27||code===166);
  if(!known)return;
  var now=(new Date()).getTime();
- if(code===lastKeyCode&&now-lastKeyAt<350)return; /* duplicate */
+ if(code===lastKeyCode&&now-lastKeyAt<900)return; /* duplicate */
  lastKeyCode=code;lastKeyAt=now;pressedCode=code;
  if(e.preventDefault)e.preventDefault();
  if(e.stopPropagation)e.stopPropagation();
